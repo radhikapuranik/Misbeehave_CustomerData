@@ -301,6 +301,8 @@ footer{background:var(--butter);padding:72px 0 36px}
 footer .wrap{display:grid;grid-template-columns:1.2fr 1fr;gap:40px}
 footer .logo img{height:22px}
 footer .line{margin:20px 0 0;font-size:16px;max-width:30ch}
+footer .privacy{margin:16px 0 0;font-size:14px;line-height:1.55;max-width:46ch}
+footer .privacy a{text-underline-offset:3px}
 footer ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px;align-content:start}
 footer ul a{text-decoration:none;font-weight:500}
 footer ul a:hover{text-decoration:underline;text-underline-offset:4px}
@@ -322,8 +324,22 @@ footer .fine{grid-column:1/-1;display:flex;justify-content:space-between;flex-wr
 }
 </style>
 <script>document.documentElement.classList.add('js');</script>
+<script>
+/* Meta Pixel. The fbq stub records events straight away; Meta's library is
+   only fetched once the page has loaded, so it never slows the first paint.
+   No personal data is passed to Meta, and automatic form/button scanning is off. */
+!function (f) { if (f.fbq) return; var n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; }(window);
+window.addEventListener('load', function () {
+  function go() { var s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.appendChild(s); }
+  if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 3000 }); else setTimeout(go, 1);
+});
+fbq('set', 'autoConfig', false, '1679937023916125');
+fbq('init', '1679937023916125');
+fbq('track', 'PageView');
+</script>
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none" alt="" src="https://www.facebook.com/tr?id=1679937023916125&ev=PageView&noscript=1"></noscript>
 
 <div class="announce">Just five ingredients. That’s the idea. <i aria-hidden="true">✦</i> 50% off for founding members when we launch</div>
 
@@ -500,6 +516,7 @@ footer .fine{grid-column:1/-1;display:flex;justify-content:space-between;flex-wr
     <div>
       <a class="logo" href="#top" aria-label="BEEHAVE home"><img src="/brand/beehave-wordmark.png" alt="BEEHAVE" width="1111" height="133" loading="lazy"></a>
       <p class="line">Simple care for everyday lips. For anyone with lips.</p>
+      <p class="privacy">We’ll only use your details to send your launch offer and BEEHAVE updates. We use cookies to measure our ads. No spam, no selling your data. Want it deleted? Email <a href="mailto:radhika@beehavecare.com">radhika@beehavecare.com</a>.</p>
     </div>
     <ul>
       <li><a href="#balm">The balm</a></li>
@@ -758,7 +775,7 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
 
   function renderEmail() {
     body.appendChild(el('span', 's-hint', 'Last one'));
-    body.appendChild(el('p', 's-legal', 'We’ll only use your details to send your launch offer and BEEHAVE updates. No spam, no selling your data.'));
+    body.appendChild(el('p', 's-legal', 'We’ll only use your details to send your launch offer and BEEHAVE updates. We use cookies to measure our ads. No spam, no selling your data. Want it deleted? Email radhika@beehavecare.com.'));
     function field(label, id, type, attrs) {
       var lab = el('label', 's-sub', label); lab.htmlFor = id; body.appendChild(lab);
       var inp = el('input', 's-in'); inp.type = type; inp.id = id;
@@ -837,7 +854,8 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     clearTimeout(syncTimer); syncTimer = null;
     var data = payload('completed');
     if (!RESPONSES_ENDPOINT) { console.warn('[Misbeehave] No RESPONSES_ENDPOINT set. Response not sent:', JSON.stringify(data)); return Promise.resolve(); }
-    var p = send(data).catch(function (e) { console.warn('[Misbeehave] Send failed', e); store('mbh_unsent', data); });
+    var p = send(data).then(function () { try { if (window.fbq) fbq('track', 'Lead'); } catch (e) {} })
+      .catch(function (e) { console.warn('[Misbeehave] Send failed', e); store('mbh_unsent', data); });
     var timeout = new Promise(function (r) { setTimeout(r, 6000); });
     return Promise.race([p, timeout]);
   }
