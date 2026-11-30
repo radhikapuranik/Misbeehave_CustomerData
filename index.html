@@ -375,6 +375,59 @@ footer .fine{grid-column:1/-1;display:flex;justify-content:space-between;flex-wr
   .cta-arrow{right:14px;top:-66px;width:80px;height:66px}
 }
 
+/* ---------------- waitlist: nav actions, mobile bar, modal ---------------- */
+.nav-acts{display:flex;gap:10px;flex:none}
+.nav-acts .btn.ghost{background:transparent}
+.menu-acts{display:none}
+.mbar{display:none}
+.wl{width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);border:0;padding:0;border-radius:22px;background:var(--cream);color:var(--ink);box-shadow:0 30px 80px rgba(41,39,37,.22);overflow:auto}
+.wl::backdrop{background:rgba(41,39,37,.45)}
+.wl[open]{animation:wlIn .25s ease-out}
+@keyframes wlIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.wl-in{position:relative;padding:34px 28px 24px}
+.wl h2{font-size:30px;letter-spacing:-.03em;margin:0 40px 8px 0;outline:none}
+.wl-text{margin:0 0 22px;color:var(--taupe)}
+.wl-x{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;background:transparent;font-size:18px;line-height:1;cursor:pointer}
+.wl-x:hover{background:var(--ivory)}
+.wl .s-sub .opt{text-transform:none;letter-spacing:0;font-weight:500}
+.wl .s-in{margin-bottom:6px}
+.wl .s-in[aria-invalid=true]{border-color:var(--err)}
+.wl-phone{position:relative}
+.wl-phone .cc{position:absolute;left:15px;top:0;height:52px;display:flex;align-items:center;font-size:17px;font-weight:500;color:var(--ink);pointer-events:none}
+.wl-phone .s-in{padding-left:54px}
+.wl-phone.intl .cc{display:none}
+.wl-phone.intl .s-in{padding-left:15px}
+.wl-hint{font-size:13px;color:var(--taupe);margin:2px 0 0}
+.wl-err{font-size:14px;color:var(--err);min-height:20px;margin:2px 0 8px}
+.wl-err:empty{min-height:12px}
+#wlBtn{width:100%;margin-top:8px}
+.wl-legal{font-size:13px;line-height:1.5;color:var(--taupe);margin:6px 0 0}
+.wl-legal a{color:inherit}
+.wl-link{display:inline-block;margin-top:4px;font-weight:600;text-underline-offset:4px}
+.s-check{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;font-size:15.5px;line-height:1.4;cursor:pointer}
+.s-check input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink)}
+.s-done .wl-note{font-weight:600}
+.s-done .wl-join{margin:0 0 14px;min-height:42px;padding:9px 16px;font-size:15px}
+@media(max-width:1000px) and (min-width:861px){.nav-links{gap:20px}.nav .wrap{gap:20px}}
+@media(max-width:640px){
+  .nav-acts{display:none}
+  .menu-btn{margin-left:auto}
+  .nav.open .menu-acts{display:flex;gap:10px;padding-top:18px}
+  .nav-links .menu-acts .btn{display:inline-flex;flex:1 1 0;min-height:48px;padding:12px 10px;font-size:15px;background:var(--honey);border:1.5px solid var(--honey)}
+  .nav-links .menu-acts .btn.ghost{border-color:var(--ink);background:transparent}
+  .mbar{display:flex;gap:10px;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(248,244,238,.96);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-top:1px solid var(--line);transition:transform .3s ease,visibility .3s}
+  .mbar .btn{flex:1 1 0;min-height:48px;padding:12px 8px;font-size:15px}
+  .mbar .btn.ghost{background:var(--ivory)}
+  .mbar.off{transform:translateY(110%);visibility:hidden}
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .wl{width:100%;max-width:100%;margin:auto 0 0;max-height:92%;border-radius:22px 22px 0 0}
+  .wl[open]{animation:wlUp .3s ease-out}
+  .wl-in{padding:30px 20px calc(20px + env(safe-area-inset-bottom))}
+  .wl h2{font-size:26px}
+}
+@keyframes wlUp{from{transform:translateY(100%)}to{transform:none}}
+
 /* ---------------- reveal on scroll ---------------- */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
 .js .rv.on{opacity:1;transform:none}
@@ -413,8 +466,12 @@ fbq('track', 'PageView');
       <li><a href="#why-five">Why five</a></li>
       <li><a href="#packaging">Packaging</a></li>
       <li><a href="#faq">FAQs</a></li>
+      <li class="menu-acts"><a class="btn" href="#survey">Take the survey</a><button class="btn ghost" type="button" data-wl="nav">Join the waitlist</button></li>
     </ul>
-    <a class="btn" href="#survey" id="hdCta">Take the survey</a>
+    <div class="nav-acts">
+      <a class="btn" href="#survey" id="hdCta">Take the survey</a>
+      <button class="btn ghost" type="button" data-wl="nav">Join the waitlist</button>
+    </div>
     <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="navLinks"><span></span><b class="sr">Menu</b></button>
   </div>
 </header>
@@ -436,7 +493,7 @@ fbq('track', 'PageView');
             <svg class="cta-arrow" viewBox="0 0 80 66" aria-hidden="true"><path class="trail" d="M76 4 C 64 6, 70 26, 54 30 S 30 34, 18 52"/><path class="head" d="M14 44 l3 10 l10 -3"/></svg>
             <a class="btn" href="#survey">Take the 2-minute survey <span class="arr" aria-hidden="true">→</span></a>
           </span>
-          <a class="btn ghost" href="#why-five">Why just five?</a>
+          <button class="btn ghost" type="button" data-wl="hero">Join the waitlist</button>
         </div>
         <p class="facts">5 ingredients · Beeswax-based · Paper tube</p>
       </div>
@@ -618,6 +675,42 @@ fbq('track', 'PageView');
 </footer>
 
 <div class="toast" id="toast" role="status"></div>
+
+<!-- Mobile: sticky bar with both actions -->
+<div class="mbar" id="mbar">
+  <a class="btn" href="#survey">Take the survey</a>
+  <button class="btn ghost" type="button" data-wl="mobile bar">Join the waitlist</button>
+</div>
+
+<!-- Waitlist: modal on desktop, bottom sheet on mobile -->
+<dialog class="wl" id="wl" aria-labelledby="wlTitle" aria-describedby="wlText">
+  <div class="wl-in">
+    <button class="wl-x" type="button" id="wlClose" aria-label="Close">✕</button>
+    <div id="wlForm">
+      <h2 id="wlTitle">Join the waitlist</h2>
+      <p class="wl-text" id="wlText">Be the first to know when BEEHAVE launches.</p>
+      <form id="wlF" novalidate>
+        <label class="s-sub" for="wlName">Name <span class="opt">(optional)</span></label>
+        <input class="s-in" id="wlName" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Your name">
+        <label class="s-sub" for="wlEmail">Email</label>
+        <input class="s-in" id="wlEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="queenbee@email.com" required aria-describedby="wlEmailErr">
+        <p class="wl-err" id="wlEmailErr"></p>
+        <label class="s-sub" for="wlPhone">Phone number</label>
+        <div class="wl-phone" id="wlPhoneWrap"><span class="cc" aria-hidden="true">+91</span><input class="s-in" id="wlPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="98765 43210" required aria-describedby="wlPhoneHint wlPhoneErr"></div>
+        <p class="wl-hint" id="wlPhoneHint">10-digit Indian number. Outside India? Start with + and your country code.</p>
+        <p class="wl-err" id="wlPhoneErr"></p>
+        <button class="btn" type="submit" id="wlBtn">Join the waitlist</button>
+        <p class="wl-err" id="wlErr" role="alert"></p>
+        <p class="wl-legal">We’ll only use your details to tell you about our launch and BEEHAVE updates. No spam. Want them deleted? Email <a href="mailto:radhika@beehavecare.com">radhika@beehavecare.com</a>.</p>
+      </form>
+    </div>
+    <div id="wlDone" hidden>
+      <h2 tabindex="-1" id="wlDoneTitle">You’re on the list!</h2>
+      <p class="wl-text">We’ll tell you the moment we launch.</p>
+      <a class="wl-link" href="#survey" id="wlToSurvey">Got 2 minutes? Take the survey and get 25% off.</a>
+    </div>
+  </div>
+</dialog>
 
 <script src="/site-data.js"></script>
 <script>
@@ -876,6 +969,9 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     inp.value = S.a.email || ''; inp.style.marginBottom = '18px'; body.appendChild(inp);
     var phone = field('Phone number', 'sPhone', 'tel', { autocomplete: 'tel', inputMode: 'tel', maxLength: 16, placeholder: '+91 98765 43210' });
     phone.value = S.a.phone || ''; body.appendChild(phone);
+    var wlLab = el('label', 's-check'), wl = el('input'); wl.type = 'checkbox'; wl.id = 'sWl'; wl.checked = !!S.wl;
+    wl.addEventListener('change', function () { S.wl = wl.checked; save(); err.textContent = ''; });
+    wlLab.appendChild(wl); wlLab.appendChild(el('span', null, 'Yes, add me to the waitlist so I hear when BEEHAVE launches.')); body.appendChild(wlLab);
     var err = el('p', 's-err'); body.appendChild(err);
     var btn = addFoot('Claim my 25% off');
     var blurTimer;
@@ -889,6 +985,8 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
       var v = inp.value.trim(), ph = phone.value.trim(), clean = '';
       if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return fail(inp, 'That email looks off. Check it, or leave it blank.');
       if (ph && !(clean = cleanPhone(ph))) return fail(phone, 'That number looks off. Check it, or leave it blank.');
+      if (wl.checked && !v && !clean) return fail(inp, 'Add your email so we can add you to the waitlist.');
+      S.wl = wl.checked;
       clearTimeout(blurTimer);
       S.a.name = name.value.trim(); S.a.email = v; S.a.phone = clean; btn.disabled = true; btn.textContent = 'Sending…';
       submit().then(function () { S.done = true; save(); render('in'); updateBand(); keepInView(); });
@@ -931,6 +1029,7 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     row.reached_question = status === 'completed' ? N : S.i + 1;
     row.updated_at = istDate(now);
     row.response_id = S.id;
+    row.joined_waitlist = status === 'completed' ? (S.wl ? 'Yes' : 'No') : '';
     return row;
   }
 
@@ -942,7 +1041,7 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     clearTimeout(syncTimer); syncTimer = null;
     var data = payload('completed');
     if (!RESPONSES_ENDPOINT) { console.warn('[Misbeehave] No RESPONSES_ENDPOINT set. Response not sent:', JSON.stringify(data)); return Promise.resolve(); }
-    var p = send(data).then(function () { try { if (window.fbq) fbq('track', 'Lead'); } catch (e) {} })
+    var p = send(data).then(function () { try { if (window.fbq) fbq('track', 'Lead', { content_name: 'survey' }); } catch (e) {} })
       .catch(function (e) { console.warn('[Misbeehave] Send failed', e); store('mbh_unsent', data); });
     var timeout = new Promise(function (r) { setTimeout(r, 6000); });
     return Promise.race([p, timeout]);
@@ -983,6 +1082,21 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     tk.appendChild(el('div', 'l', '25%'));
     var r = el('div', 'r'); r.appendChild(el('b', null, 'off your first order')); r.appendChild(el('small', null, 'Saved for ' + (S.a.email || 'you')));
     tk.appendChild(r); d.appendChild(tk);
+    if (S.wl) d.appendChild(el('p', 'wl-note', 'You’re on the waitlist too.'));
+    else {
+      var wj = el('button', 'btn ghost wl-join', 'Join the waitlist'); wj.type = 'button';
+      var wjErr = el('p', 's-err');
+      var joined = function () { S.wl = true; save(); var n = el('p', 'wl-note', 'You’re on the waitlist too.'); wj.replaceWith(n); wjErr.remove(); };
+      wj.addEventListener('click', function () {
+        if (!window.BeeWaitlist) return;
+        if (!S.a.email) { BeeWaitlist.open('survey end', { name: S.a.name, phone: S.a.phone, response_id: S.id, onDone: joined }); return; }
+        wj.disabled = true; wj.textContent = 'Joining…'; wjErr.textContent = '';
+        BeeWaitlist.send({ name: S.a.name || '', email: S.a.email, phone: S.a.phone || '', source: 'survey end', survey_completed: 'Yes', response_id: S.id })
+          .then(joined)
+          .catch(function () { wj.disabled = false; wj.textContent = 'Join the waitlist'; wjErr.textContent = 'Something went wrong. Please try again.'; });
+      });
+      d.appendChild(wj); d.appendChild(wjErr);
+    }
     d.appendChild(el('p', null, 'We’ll email your code before launch. Know someone with opinions? Send this their way.'));
     var row = el('div', 'row');
     var sh = el('button', 'btn', 'Send to a friend'); sh.type = 'button';
@@ -1067,6 +1181,121 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     d.classList.remove('go'); d.style.setProperty('--x', x + 'px'); d.style.setProperty('--y', y + 'px');
     void d.offsetWidth; d.classList.add('go');
   }, { passive: true });
+})();
+</script>
+<script>
+/* Waitlist: buttons, mobile bar and the modal / bottom sheet.
+   window.BeeWaitlist.open(source, extra) opens the form; .send(data) posts a sign-up.
+   No personal data is passed to Meta: the Pixel only gets {content_name: 'waitlist'}. */
+(function () {
+  var dlg = document.getElementById('wl'), form = document.getElementById('wlF');
+  var nameIn = document.getElementById('wlName'), emailIn = document.getElementById('wlEmail'), phoneIn = document.getElementById('wlPhone');
+  var phoneWrap = document.getElementById('wlPhoneWrap'), btn = document.getElementById('wlBtn');
+  var eEmail = document.getElementById('wlEmailErr'), ePhone = document.getElementById('wlPhoneErr'), eForm = document.getElementById('wlErr');
+  var vForm = document.getElementById('wlForm'), vDone = document.getElementById('wlDone');
+  var mbar = document.getElementById('mbar');
+  var source = 'nav', extra = {}, opener = null, sending = false, surveyInView = false;
+
+  function send(data) {
+    data.action = 'waitlist';
+    return fetch(RESPONSES_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) { if (String(t).trim() !== 'ok') throw new Error(t); });
+  }
+
+  function cleanPhone(v) {
+    var d = String(v).replace(/[\s\-().]/g, '');
+    if (d.charAt(0) === '+') {
+      if (/^\+91/.test(d)) { var m = /^\+91([6-9]\d{9})$/.exec(d); return m ? '+91' + m[1] : null; }
+      return /^\+[1-9]\d{6,14}$/.test(d) ? d : null;
+    }
+    var n = /^(?:0|91)?([6-9]\d{9})$/.exec(d);
+    return n ? '+91' + n[1] : null;
+  }
+  function okEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+  function mark(inp, box, msg) { box.textContent = msg || ''; inp.setAttribute('aria-invalid', msg ? 'true' : 'false'); }
+
+  function barSync() {
+    if (mbar) mbar.classList.toggle('off', dlg.open || surveyInView);
+    if (mbar) mbar.inert = dlg.open || surveyInView;
+  }
+
+  function open(src, more) {
+    source = src || 'nav'; extra = more || {}; opener = document.activeElement;
+    if (extra.name && !nameIn.value) nameIn.value = extra.name;
+    if (extra.phone && !phoneIn.value) phoneIn.value = extra.phone;
+    if (!vDone.hidden && !extra.keepDone) { vDone.hidden = true; vForm.hidden = false; }
+    var nav = document.getElementById('nav'); if (nav) { nav.classList.remove('open'); var mb = document.getElementById('menuBtn'); if (mb) mb.setAttribute('aria-expanded', 'false'); }
+    dlg.showModal();
+    document.documentElement.style.overflow = 'hidden';
+    (vForm.hidden ? document.getElementById('wlDoneTitle') : nameIn).focus();
+    barSync();
+  }
+  function close() { if (dlg.open) dlg.close(); }
+  dlg.addEventListener('close', function () {
+    document.documentElement.style.overflow = '';
+    barSync();
+    if (opener && opener.focus) try { opener.focus({ preventScroll: true }); } catch (e) {}
+  });
+  document.getElementById('wlClose').addEventListener('click', close);
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) close(); });   // tap outside the panel
+  dlg.addEventListener('keydown', function (e) {                                      // keep Tab inside
+    if (e.key !== 'Tab') return;
+    var f = [].filter.call(dlg.querySelectorAll('button, a[href], input'), function (x) { return !x.disabled && x.offsetParent !== null; });
+    if (!f.length) return;
+    var first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+
+  phoneIn.addEventListener('input', function () { phoneWrap.classList.toggle('intl', phoneIn.value.trim().charAt(0) === '+'); mark(phoneIn, ePhone, ''); eForm.textContent = ''; });
+  emailIn.addEventListener('input', function () { mark(emailIn, eEmail, ''); eForm.textContent = ''; });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (sending) return;
+    var email = emailIn.value.trim(), phone = cleanPhone(phoneIn.value), bad = null;
+    eForm.textContent = '';
+    if (!email) { mark(emailIn, eEmail, 'Please add your email.'); bad = bad || emailIn; }
+    else if (!okEmail(email)) { mark(emailIn, eEmail, 'That email looks off. Please check it.'); bad = bad || emailIn; }
+    else mark(emailIn, eEmail, '');
+    if (!phoneIn.value.trim()) { mark(phoneIn, ePhone, 'Please add your phone number.'); bad = bad || phoneIn; }
+    else if (!phone) { mark(phoneIn, ePhone, 'Please enter a 10-digit number, or start with + and your country code.'); bad = bad || phoneIn; }
+    else mark(phoneIn, ePhone, '');
+    if (bad) { bad.focus(); return; }
+    sending = true; btn.disabled = true; btn.textContent = 'Joining…';
+    var data = { name: nameIn.value.trim(), email: email, phone: phone, source: source, survey_completed: extra.response_id ? 'Yes' : 'No' };
+    if (extra.response_id) data.response_id = extra.response_id;
+    send(data).then(function () {
+      if (source !== 'survey end') { try { if (window.fbq) fbq('track', 'Lead', { content_name: 'waitlist' }); } catch (err) {} }
+      if (extra.onDone) try { extra.onDone(); } catch (err) {}
+      form.reset(); phoneWrap.classList.remove('intl');
+      vForm.hidden = true; vDone.hidden = false;
+      document.getElementById('wlDoneTitle').focus();
+    }).catch(function (err) {
+      console.warn('[BEEHAVE] Waitlist sign-up failed', err);
+      eForm.textContent = 'Something went wrong. Please try again.';
+    }).then(function () { sending = false; btn.disabled = false; btn.textContent = 'Join the waitlist'; });
+  });
+
+  document.getElementById('wlToSurvey').addEventListener('click', function (e) {
+    e.preventDefault(); opener = null; close();
+    var t = document.getElementById('survey'); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-wl]');
+    if (b) { e.preventDefault(); open(b.getAttribute('data-wl')); }
+  });
+
+  // Mobile bar: hidden while the survey is on screen or the form is open.
+  var svy = document.getElementById('survey');
+  if (svy && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { surveyInView = es[0].isIntersecting; barSync(); }).observe(svy);
+  }
+  barSync();
+
+  window.BeeWaitlist = { open: open, send: send };
 })();
 </script>
 </body>

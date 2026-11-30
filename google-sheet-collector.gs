@@ -22,6 +22,15 @@
  * A second tab, "Polished", is rebuilt from it after every answer: readable
  * headings, same row order as Responses, and only people who skipped at most
  * MAX_MISSING questions. POST {"action":"refresh"} to rebuild it on demand.
+ *
+ * A third tab, "Waitlist", holds one row per email address:
+ *   Timestamp | Name | Email | Phone | Source | Survey completed
+ * Rows come from POST {"action":"waitlist", name, email, phone, source,
+ * survey_completed, response_id?} (the site's "Join the waitlist" form and the
+ * thank-you screen button), and from a completed survey whose
+ * joined_waitlist is "Yes". Signing up again with the same email only updates
+ * that row's Timestamp. A waitlist sign-up with a response_id also sets that
+ * response's "Joined waitlist" to Yes.
  */
 var SHEET_ID = '1UMbkkVFPL-ZlbD9Y2fKVr9kN5XBhMtIO9Gc6UtpotbA';
 var TAB = 'Responses';
@@ -84,8 +93,14 @@ var COLUMNS = [
   ['status', 'Status', 110],
   ['reached_question', 'Reached question', 100],
   ['updated_at', 'Updated at', 150],
-  ['response_id', 'Response ID', 140]
+  ['response_id', 'Response ID', 140],
+  ['joined_waitlist', 'Joined waitlist', 110]
 ];
+
+var WAITLIST_TAB = 'Waitlist';
+var WAITLIST_HEADER_BG = '#8A6A14';
+// [heading, column width]
+var WAITLIST_COLUMNS = [['Timestamp', 160], ['Name', 160], ['Email', 240], ['Phone', 150], ['Source', 110], ['Survey completed', 130]];
 
 // Keys used by earlier versions of the survey → their current key.
 var RENAMED = {
@@ -101,11 +116,12 @@ function doPost(e) {
   try {
     var body = JSON.parse(e.postData.contents);
     if (body.action === 'refresh') { buildPolished_(); return ContentService.createTextOutput('refreshed'); }
+    if (body.action === 'waitlist') return joinWaitlist_(body);
     var data = normalise(body);
     var sheet = responsesSheet();
     var keys = headerKeys(sheet);
     Object.keys(data).forEach(function (k) {
-      if (keys.indexOf(k) === -1) { keys.push(k); sheet.getRange(1, keys.length).setValue(k); }
+      if (keys.indexOf(k) === -1) { keys.push(k); addColumn_(sheet, keys.length, k); }
     });
     var row = keys.map(function (k) { return cell(k, data[k]); });
 
@@ -122,11 +138,104 @@ function doPost(e) {
     }
     sheet.getRange(r, 1, 1, keys.length).setWrap(true).setVerticalAlignment('top');
     DATE_KEYS.forEach(function (k) { var c = keys.indexOf(k) + 1; if (c > 0) sheet.getRange(r, c).setNumberFormat(DATE_FORMAT); });
+    if (data.status === 'completed' && data.joined_waitlist === 'Yes' && (data.email || data.phone)) {
+      try {
+        upsertWaitlist_({ name: data.name, email: data.email, phone: data.phone, source: 'survey end', survey_completed: 'Yes' });
+      } catch (err) { console.error(err); }
+    }
     try { buildPolished_(); } catch (err) { console.error(err); }
     return ContentService.createTextOutput('ok');
   } finally {
     lock.releaseLock();
   }
+}
+
+// ---------------- waitlist ----------------
+
+var SOURCES = ['nav', 'hero', 'mobile bar', 'survey end'];
+
+// Handles {"action":"waitlist"}. Replies "ok", or "error: <reason>".
+function joinWaitlist_(b) {
+  var email = String(b.email || '').trim(), phone = String(b.phone || '').trim();
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return ContentService.createTextOutput('error: email');
+  if (!email && !phone) return ContentService.createTextOutput('error: missing');
+  try {
+    upsertWaitlist_({
+      name: String(b.name || '').trim().slice(0, 80), email: email, phone: phone.slice(0, 20),
+      source: SOURCES.indexOf(b.source) > -1 ? b.source : 'nav',
+      survey_completed: b.survey_completed === 'Yes' ? 'Yes' : 'No'
+    });
+    if (b.response_id) markJoined_(String(b.response_id));
+    return ContentService.createTextOutput('ok');
+  } catch (err) {
+    console.error(err);
+    return ContentService.createTextOutput('error: server');
+  }
+}
+
+// Adds a Waitlist row, or (same email, else same phone) refreshes the existing row's Timestamp.
+function upsertWaitlist_(w) {
+  var sheet = waitlistSheet_(), last = sheet.getLastRow(), now = new Date(), r = -1;
+  if (last > 1) {
+    var col = w.email ? 3 : 4, val = w.email || w.phone;
+    var hit = sheet.getRange(2, col, last - 1, 1).createTextFinder(val).matchCase(false).matchEntireCell(true).findNext();
+    if (hit) r = hit.getRow();
+  }
+  if (r > 0) {
+    var row = sheet.getRange(r, 1, 1, 6).getValues()[0];
+    row[0] = now;
+    if (!row[1] && w.name) row[1] = w.name;
+    if (!row[3] && w.phone) row[3] = "'" + w.phone;
+    if (w.survey_completed === 'Yes') row[5] = 'Yes';
+    sheet.getRange(r, 1, 1, 6).setValues([row]);
+  } else {
+    // Leading apostrophe keeps "+91…" as text instead of a number.
+    sheet.appendRow([now, w.name || '', w.email || '', w.phone ? "'" + w.phone : '', w.source, w.survey_completed]);
+    r = sheet.getLastRow();
+  }
+  sheet.getRange(r, 1).setNumberFormat(DATE_FORMAT);
+  sheet.getRange(r, 1, 1, 6).setVerticalAlignment('top');
+}
+
+function waitlistSheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = ss.getSheetByName(WAITLIST_TAB);
+  if (sheet) return sheet;
+  sheet = ss.insertSheet(WAITLIST_TAB, Math.min(2, ss.getSheets().length));
+  var n = WAITLIST_COLUMNS.length, rows = sheet.getMaxRows();
+  sheet.getRange(1, 1, 1, n).setValues([WAITLIST_COLUMNS.map(function (c) { return c[0]; })])
+    .setFontWeight('bold').setFontColor('#ffffff').setVerticalAlignment('middle');
+  sheet.getRange(1, 1, rows, n).applyRowBanding(SpreadsheetApp.BandingTheme.LIGHT_GREY)
+    .setHeaderRowColor(WAITLIST_HEADER_BG).setFirstRowColor(ROW_BG).setSecondRowColor(ALT_ROW_BG);
+  sheet.setRowHeight(1, 36);
+  sheet.getRange(2, 1, rows - 1, 1).setNumberFormat(DATE_FORMAT);
+  sheet.getRange(2, 4, rows - 1, 1).setNumberFormat('@');   // keep "+91…" as text
+  WAITLIST_COLUMNS.forEach(function (c, i) { sheet.setColumnWidth(i + 1, c[1]); });
+  sheet.setFrozenRows(1);
+  if (sheet.getMaxColumns() > n) sheet.deleteColumns(n + 1, sheet.getMaxColumns() - n);
+  return sheet;
+}
+
+// Sets "Joined waitlist" to Yes on the Responses row with this response_id.
+function markJoined_(id) {
+  var sheet = responsesSheet(), keys = headerKeys(sheet);
+  var c = keys.indexOf('joined_waitlist') + 1;
+  if (c < 1) { keys.push('joined_waitlist'); c = keys.length; addColumn_(sheet, c, 'joined_waitlist'); }
+  var r = findRow(sheet, keys, id);
+  if (r > 0) sheet.getRange(r, c).setValue('Yes');
+}
+
+// Writes a new column's heading (readable label when known) and stretches the row banding over it.
+function addColumn_(sheet, c, key) {
+  var known = COLUMNS.filter(function (col) { return col[0] === key; })[0];
+  var head = sheet.getRange(1, c).setValue(known ? known[1] : key);
+  var prev = sheet.getRange(1, Math.max(1, c - 1));
+  head.setFontWeight(prev.getFontWeight()).setFontColor(prev.getFontColor()).setWrap(true).setVerticalAlignment('middle');
+  if (known) sheet.setColumnWidth(c, known[2]);
+  sheet.getBandings().forEach(function (b) {
+    var g = b.getRange();
+    if (g.getLastColumn() === c - 1) b.setRange(sheet.getRange(g.getRow(), g.getColumn(), g.getNumRows(), c - g.getColumn() + 1));
+  });
 }
 
 /** Run once from the editor: backs up the current tab, then rewrites it in the COLUMNS layout. */
