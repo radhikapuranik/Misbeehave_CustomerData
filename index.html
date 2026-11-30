@@ -693,7 +693,7 @@ fbq('track', 'PageView');
         <label class="s-sub" for="wlName">Name <span class="opt">(optional)</span></label>
         <input class="s-in" id="wlName" name="name" type="text" autocomplete="name" maxlength="60" placeholder="Your name">
         <label class="s-sub" for="wlEmail">Email</label>
-        <input class="s-in" id="wlEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="queenbee@email.com" required aria-describedby="wlEmailErr">
+        <input class="s-in" id="wlEmail" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@email.com" required aria-describedby="wlEmailErr">
         <p class="wl-err" id="wlEmailErr"></p>
         <label class="s-sub" for="wlPhone">Phone number</label>
         <div class="wl-phone" id="wlPhoneWrap"><span class="cc" aria-hidden="true">+91</span><input class="s-in" id="wlPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="18" placeholder="98765 43210" required aria-describedby="wlPhoneHint wlPhoneErr"></div>
@@ -965,7 +965,7 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     }
     var name = field('Your name', 'sName', 'text', { autocomplete: 'name', maxLength: 60, placeholder: 'Your name' });
     name.value = S.a.name || ''; name.style.marginBottom = '18px'; body.appendChild(name);
-    var inp = field('Your email', 'sEmail', 'email', { placeholder: 'queenbee@email.com', autocomplete: 'email', inputMode: 'email' });
+    var inp = field('Your email', 'sEmail', 'email', { placeholder: 'name@email.com', autocomplete: 'email', inputMode: 'email' });
     inp.value = S.a.email || ''; inp.style.marginBottom = '18px'; body.appendChild(inp);
     var phone = field('Phone number', 'sPhone', 'tel', { autocomplete: 'tel', inputMode: 'tel', maxLength: 16, placeholder: '+91 98765 43210' });
     phone.value = S.a.phone || ''; body.appendChild(phone);
