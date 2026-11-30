@@ -364,6 +364,10 @@ footer .fine{grid-column:1/-1;display:flex;justify-content:space-between;flex-wr
 .cta-pop .btn::after{content:"";position:absolute;inset:-2px;border-radius:13px;box-shadow:0 0 0 0 rgba(246,195,74,.55);animation:ctaRing 2.4s ease-out 1.2s infinite;pointer-events:none}
 .cta-pop .btn{position:relative}
 .cta-arrow{position:absolute;right:-84px;top:-74px;width:104px;height:86px;overflow:visible;pointer-events:none;animation:ctaNudge 1.2s ease-in-out infinite}
+.cta-or{align-self:center;font-size:15px;font-style:italic;color:var(--taupe);white-space:nowrap}
+.cta-wl{position:relative;display:inline-flex}
+@media(max-width:1180px) and (min-width:861px){.ctas{gap:10px}.ctas .btn{padding:14px 16px;font-size:15px}.cta-or{font-size:14px}}
+.cta-arrow.b{animation-delay:.6s}
 .cta-arrow .trail{opacity:.9;stroke-width:1.8;stroke-dasharray:2 6}
 .cta-arrow .head{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 @keyframes ctaPop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.045)}90%{transform:scale(.99)}}
@@ -373,6 +377,10 @@ footer .fine{grid-column:1/-1;display:flex;justify-content:space-between;flex-wr
   .cta-pop{display:flex;flex:1 1 100%}
   .cta-pop .btn{flex:1 1 100%}
   .cta-arrow{right:14px;top:-66px;width:80px;height:66px}
+  .cta-or{flex:1 1 100%;text-align:center;margin:-2px 0}
+  .cta-wl{display:flex;flex:1 1 100%}
+  .cta-wl .btn{flex:1 1 100%}
+  .cta-arrow.b{right:14px;top:-44px;width:56px;height:46px}
 }
 
 /* ---------------- waitlist: nav actions, mobile bar, modal ---------------- */
@@ -493,7 +501,11 @@ fbq('track', 'PageView');
             <svg class="cta-arrow" viewBox="0 0 80 66" aria-hidden="true"><path class="trail" d="M76 4 C 64 6, 70 26, 54 30 S 30 34, 18 52"/><path class="head" d="M14 44 l3 10 l10 -3"/></svg>
             <a class="btn" href="#survey">Take the 2-minute survey <span class="arr" aria-hidden="true">→</span></a>
           </span>
-          <button class="btn ghost" type="button" data-wl="hero">Join the waitlist</button>
+          <span class="cta-or">or directly</span>
+          <span class="cta-wl">
+            <svg class="cta-arrow b" viewBox="0 0 80 66" aria-hidden="true"><path class="trail" d="M76 4 C 64 6, 70 26, 54 30 S 30 34, 18 52"/><path class="head" d="M14 44 l3 10 l10 -3"/></svg>
+            <button class="btn ghost" type="button" data-wl="hero">Join the waitlist</button>
+          </span>
         </div>
         <p class="facts">5 ingredients · Beeswax-based · Paper tube</p>
       </div>
