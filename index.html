@@ -258,7 +258,7 @@ h2{font-size:clamp(34px,4.6vw,60px)}
   .svy-intro .tile{display:none}
   .scard{padding:20px 18px 22px;border-radius:20px;min-height:0}
 }
-@media(max-width:520px){.s-opts.two{grid-template-columns:1fr}.s-foot .btn{padding:13px 18px}}
+@media(max-width:520px){.s-foot.final{flex-wrap:wrap}.s-foot.final .btn{flex:1 1 100%}.s-opts.two{grid-template-columns:1fr}.s-foot .btn{padding:13px 18px}}
 
 /* ---------------- packaging ---------------- */
 .pack{position:relative;padding:120px 0;overflow:hidden}
@@ -412,8 +412,6 @@ footer .fine{grid-column:1/-1;display:flex;justify-content:space-between;flex-wr
 .wl-legal{font-size:13px;line-height:1.5;color:var(--taupe);margin:6px 0 0}
 .wl-legal a{color:inherit}
 .wl-link{display:inline-block;margin-top:4px;font-weight:600;text-underline-offset:4px}
-.s-check{display:flex;gap:12px;align-items:flex-start;margin:14px 0 0;font-size:15.5px;line-height:1.4;cursor:pointer}
-.s-check input{flex:none;width:20px;height:20px;margin:1px 0 0;accent-color:var(--ink)}
 .s-done .wl-note{font-weight:600}
 .s-done .wl-join{margin:0 0 14px;min-height:42px;padding:9px 16px;font-size:15px}
 @media(max-width:1000px) and (min-width:861px){.nav-links{gap:20px}.nav .wrap{gap:20px}}
@@ -980,11 +978,8 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
     inp.value = S.a.email || ''; inp.style.marginBottom = '18px'; body.appendChild(inp);
     var phone = field('Phone number', 'sPhone', 'tel', { autocomplete: 'tel', inputMode: 'tel', maxLength: 16, placeholder: '+91 98765 43210' });
     phone.value = S.a.phone || ''; body.appendChild(phone);
-    var wlLab = el('label', 's-check'), wl = el('input'); wl.type = 'checkbox'; wl.id = 'sWl'; wl.checked = !!S.wl;
-    wl.addEventListener('change', function () { S.wl = wl.checked; save(); err.textContent = ''; });
-    wlLab.appendChild(wl); wlLab.appendChild(el('span', null, 'Yes, add me to the waitlist so I hear when BEEHAVE launches.')); body.appendChild(wlLab);
     var err = el('p', 's-err'); body.appendChild(err);
-    var btn = addFoot('Claim my 25% off');
+    var btn = addFoot('Claim my 25% off and join the waitlist'); btn.parentNode.classList.add('final');
     var blurTimer;
     [[name, 'name'], [inp, 'email'], [phone, 'phone']].forEach(function (f) {
       f[0].addEventListener('input', function () { S.a[f[1]] = f[0].value.trim(); save(); err.textContent = ''; });
@@ -996,8 +991,7 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
       var v = inp.value.trim(), ph = phone.value.trim(), clean = '';
       if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) return fail(inp, 'That email looks off. Check it, or leave it blank.');
       if (ph && !(clean = cleanPhone(ph))) return fail(phone, 'That number looks off. Check it, or leave it blank.');
-      if (wl.checked && !v && !clean) return fail(inp, 'Add your email so we can add you to the waitlist.');
-      S.wl = wl.checked;
+      S.wl = !!(v || clean);   // everyone who leaves an email or phone joins the waitlist
       clearTimeout(blurTimer);
       S.a.name = name.value.trim(); S.a.email = v; S.a.phone = clean; btn.disabled = true; btn.textContent = 'Sending…';
       submit().then(function () { S.done = true; save(); render('in'); updateBand(); keepInView(); });
