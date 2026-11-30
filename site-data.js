@@ -11,7 +11,7 @@ window.BEEHAVE = {
     launchPrice: '₹299',
     mrp: '₹349',
     status: 'Not on sale yet',
-    offer: 'Founding members get 50% off their first order.'
+    offer: 'Founding members get 25% off their first order.'
   },
 
   ingredients: [
