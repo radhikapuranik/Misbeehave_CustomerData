@@ -349,6 +349,32 @@ footer .fine{grid-column:1/-1;display:flex;justify-content:space-between;flex-wr
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,200%);visibility:hidden;background:var(--ink);color:var(--cream);font-weight:500;padding:13px 20px;border-radius:12px;z-index:60;transition:transform .3s,visibility .3s;max-width:calc(100% - 32px)}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 
+/* ---------------- tiny bee cursor + dotted trail (mouse only) ---------------- */
+@media (hover:hover) and (pointer:fine){
+  html, html *{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2020%2020%22%3E%3Cg%20transform%3D%22rotate%28-45%2010%2010%29%22%20stroke%3D%22%23292725%22%20stroke-width%3D%221.1%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%226.4%22%20cy%3D%229%22%20rx%3D%223%22%20ry%3D%222%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.9%22/%3E%3Cellipse%20cx%3D%2213.6%22%20cy%3D%229%22%20rx%3D%223%22%20ry%3D%222%22%20fill%3D%22%23fff%22%20fill-opacity%3D%22.9%22/%3E%3Cellipse%20cx%3D%2210%22%20cy%3D%2212%22%20rx%3D%223.2%22%20ry%3D%224.6%22%20fill%3D%22%23F6C34A%22/%3E%3Cpath%20d%3D%22M7%2011h6M7.2%2013.6h5.6%22%20fill%3D%22none%22/%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%225.6%22%20r%3D%222%22%20fill%3D%22%23292725%22/%3E%3C/g%3E%3C/svg%3E") 6 6, auto !important}
+  input:not([type=checkbox]):not([type=radio]), textarea{cursor:text !important}
+}
+.bee-dot{position:fixed;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--ink);pointer-events:none;z-index:9999;opacity:0}
+.bee-dot.go{animation:beeDot .8s ease-out forwards}
+@keyframes beeDot{from{opacity:.55;transform:translate(var(--x),var(--y)) scale(1)}to{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+
+/* ---------------- hero survey button: dotted arrow + gentle pop ---------------- */
+.cta-pop{position:relative;display:inline-flex}
+.cta-pop .btn{animation:ctaPop 2.4s ease-in-out 1.2s infinite}
+.cta-pop .btn::after{content:"";position:absolute;inset:-2px;border-radius:13px;box-shadow:0 0 0 0 rgba(246,195,74,.55);animation:ctaRing 2.4s ease-out 1.2s infinite;pointer-events:none}
+.cta-pop .btn{position:relative}
+.cta-arrow{position:absolute;right:-84px;top:-74px;width:104px;height:86px;overflow:visible;pointer-events:none;animation:ctaNudge 1.2s ease-in-out infinite}
+.cta-arrow .trail{opacity:.9;stroke-width:1.8;stroke-dasharray:2 6}
+.cta-arrow .head{fill:none;stroke:var(--ink);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@keyframes ctaPop{0%,70%,100%{transform:scale(1)}80%{transform:scale(1.045)}90%{transform:scale(.99)}}
+@keyframes ctaRing{0%,60%{box-shadow:0 0 0 0 rgba(246,195,74,.55)}100%{box-shadow:0 0 0 14px rgba(246,195,74,0)}}
+@keyframes ctaNudge{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,6px)}}
+@media(max-width:860px){
+  .cta-pop{display:flex;flex:1 1 100%}
+  .cta-pop .btn{flex:1 1 100%}
+  .cta-arrow{right:14px;top:-66px;width:80px;height:66px}
+}
+
 /* ---------------- reveal on scroll ---------------- */
 .js .rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}
 .js .rv.on{opacity:1;transform:none}
@@ -406,7 +432,10 @@ fbq('track', 'PageView');
       <div class="h-cta intro d2">
         <p class="anyone">For anyone with lips.</p>
         <div class="ctas">
-          <a class="btn" href="#survey">Take the 2-minute survey <span class="arr" aria-hidden="true">→</span></a>
+          <span class="cta-pop">
+            <svg class="cta-arrow" viewBox="0 0 80 66" aria-hidden="true"><path class="trail" d="M76 4 C 64 6, 70 26, 54 30 S 30 34, 18 52"/><path class="head" d="M14 44 l3 10 l10 -3"/></svg>
+            <a class="btn" href="#survey">Take the 2-minute survey <span class="arr" aria-hidden="true">→</span></a>
+          </span>
           <a class="btn ghost" href="#why-five">Why just five?</a>
         </div>
         <p class="facts">5 ingredients · Beeswax-based · Paper tube</p>
@@ -1020,6 +1049,24 @@ var RESPONSES_ENDPOINT = 'https://script.google.com/macros/s/AKfycbyi120WWNSARs4
       el.style.animation = 'sItem .35s ease ' + (i * 22) + 'ms both';
     });
   };
+})();
+</script>
+<script>
+/* Tiny bee cursor trail: a few fading dots behind the mouse. Mouse only, off for reduced motion. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var pool = [], i = 0, N = 18, lx = -99, ly = -99;
+  for (var k = 0; k < N; k++) { var d = document.createElement('span'); d.className = 'bee-dot'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); pool.push(d); }
+  document.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var x = e.clientX + 8, y = e.clientY + 8;
+    if ((x - lx) * (x - lx) + (y - ly) * (y - ly) < 100) return;
+    lx = x; ly = y;
+    var d = pool[i++ % N];
+    d.classList.remove('go'); d.style.setProperty('--x', x + 'px'); d.style.setProperty('--y', y + 'px');
+    void d.offsetWidth; d.classList.add('go');
+  }, { passive: true });
 })();
 </script>
 </body>
