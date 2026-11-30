@@ -18,7 +18,7 @@ window.BEEHAVE = {
     { name: 'Beeswax', note: 'Holds moisture in and keeps the stick firm.' },
     { name: 'Shea butter', note: 'For softness.' },
     { name: 'Coconut oil', note: 'For an easy glide.' },
-    { name: 'Castor oil', note: 'For a little shine.' },
+    { name: 'Mango butter', note: 'For a smooth, creamy feel.' },
     { name: 'Vitamin E', note: 'Helps keep the oils fresh.' }
   ],
   recipeNote: 'Final recipe may change slightly before launch.',
